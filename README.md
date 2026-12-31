@@ -1,58 +1,91 @@
-
 # Restaurant Feedback API
 
-This project is a Quarkus-based application for managing restaurant feedback. It includes APIs to create, retrieve, update, and delete feedback records stored in a PostgreSQL database. The API documentation is provided using Swagger UI.
+A Quarkus REST API for collecting and managing restaurant feedback, backed by PostgreSQL and documented with Swagger UI.
 
-## Table of Contents
+## Features
 
-- [Getting Started](#getting-started)
-- [Prerequisites](#prerequisites)
-- [Running the Application](#running-the-application)
-- [API Documentation](#api-documentation)
-- [Generated Code](#generated-code)
-- [Project Structure](#project-structure)
-- [Contributing](#contributing)
-- [License](#license)
+- Create, retrieve, update and delete feedback records (CRUD)
+- PostgreSQL persistence with Hibernate ORM / Panache
+- Interactive API documentation via Swagger UI
+- Dev mode with live reload
+- Native executable packaging support (GraalVM / Mandrel)
 
-## Getting Started
+## Tech stack
 
-Follow these instructions to get a copy of the project up and running on your local machine for development and testing purposes.
+| Area | Technology |
+| --- | --- |
+| Language | Java 21 |
+| Framework | Quarkus (REST, Hibernate ORM with Panache) |
+| Database | PostgreSQL |
+| API docs | SmallRye OpenAPI / Swagger UI |
+| Build | Maven (wrapper included) |
+
+## Getting started
 
 ### Prerequisites
 
-- Java 21 or higher
-- Maven 3.6.3 or 
-- PG Admin for PostgreSQL 
-- Docker (for running PostgreSQL)
-- Quarkus CLI (optional, but recommended)
+- Java 21+
+- Docker (for PostgreSQL)
 
-### Running the Application
+### 1. Start PostgreSQL
 
-Clone the dev.rushikeshj.repository
+```bash
+docker run --name postgres \
+  -e POSTGRES_USER=quarkus \
+  -e POSTGRES_PASSWORD=quarkus \
+  -e POSTGRES_DB=feedback \
+  -p 5432:5432 -d postgres
+```
 
-- create Demo_Database in postgres
-  - create table FeedbackDetails
-  
-- create docker image of postgres
-  -docker run --name postgres -e POSTGRES_USER=quarkus -e POSTGRES_PASSWORD=quarkus -e POSTGRES_DB=feedback -p 5432:5432 -d postgres:latest
-  
--Configure the Database:
+### 2. Configure the datasource
 
- -Update your application.properties file with your database configuration:
-   -quarkus.datasource.db-kind=postgresql
-   -quarkus.datasource.jdbc.url=jdbc:postgresql://localhost:5432/feedback
-   -quarkus.datasource.username=quarkus
-   -quarkus.datasource.password=quarkus
-   -quarkus.hibernate-orm.database.generation=update
+In `src/main/resources/application.properties`:
 
-Build and run the application:
+```properties
+quarkus.datasource.db-kind=postgresql
+quarkus.datasource.username=quarkus
+quarkus.datasource.password=quarkus
+quarkus.datasource.jdbc.url=jdbc:postgresql://localhost:5432/feedback
+quarkus.hibernate-orm.database.generation=update
+```
 
-./mvnw clean compile quarkus:dev(available at http://localhost:8080)
+### 3. Run in dev mode
 
-###API Documentation
--Swagger UI is available for interacting with the API. You can access it at:
+```bash
+./mvnw quarkus:dev
+```
 
---http://localhost:8080/swagger-ui
- 
+- API: http://localhost:8080
+- Swagger UI: http://localhost:8080/q/swagger-ui/
+- Dev UI (dev mode only): http://localhost:8080/q/dev/
 
-   
+## Packaging
+
+```bash
+./mvnw package
+java -jar target/quarkus-app/quarkus-run.jar
+```
+
+Native executable (requires GraalVM, or use a container build):
+
+```bash
+./mvnw package -Dnative
+# or, without a local GraalVM install:
+./mvnw package -Dnative -Dquarkus.native.container-build=true
+```
+
+## Project structure
+
+```text
+src/
+├── main/
+│   ├── java/          # REST resources, entities and services
+│   ├── resources/     # application.properties
+│   └── docker/        # Dockerfiles (JVM and native)
+└── test/              # Tests
+```
+
+## Author
+
+**Rushikesh Jadhav** — Java Backend Developer (Spring Boot, Kafka, AWS), Pune, India.
+GitHub: [@Rushi-Jadhav-30](https://github.com/Rushi-Jadhav-30)
